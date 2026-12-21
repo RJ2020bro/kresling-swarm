@@ -34,11 +34,13 @@ Origami structures can be modelled as a network of bars (the panel edges) and hi
 **Mechanics.** Each panel edge is a spring (axial stiffness *EA* = 1). Each fold is a rotational spring of stiffness κ per unit length (κ = 10⁻³ by default, so folding is much easier than stretching, as in a thin sheet). The end caps are soft sealing membranes.
 
 **Core.** Three cases:
+
 - *empty*: no core;
 - *incompressible*: the enclosed volume cannot change (enforced exactly with a constraint);
 - *compressible*: the core resists volume change with bulk modulus *B*, reported as the dimensionless number *B̂* = *B R²/EA*.
 
 **Two analyses.**
+
 - *Small-strain stiffness*: the linear response to a small squeeze, either uniform around the middle ring or a pinch at two opposite points.
 - *Large compression*: the cell is shortened step by step from 0% to 70%. At each step the shape (ring radii and twist) settles to the lowest-energy state, assuming the cell stays symmetric. The axial force is the slope of energy against height.
 
@@ -72,6 +74,7 @@ Origami structures can be modelled as a network of bars (the panel edges) and hi
 *Table 1. Force at 50% compression (units of EA). Thinner walls were modelled by scaling stretching stiffness with thickness and folding stiffness with thickness cubed, as for a thin plate.*
 
 **What this means for design.**
+
 - *Fill without gas.* A liquid's effective stiffness drops sharply with even a small amount of trapped gas, because gas is far more compressible than oil. The model says the benefit needs *B̂* of at least about 10, so a bubble-free fill matters more than the choice of liquid.
 - *Fewer sides help.* A 5-sided cell gains 19× and an 8-sided cell 12×.
 - *Erosion is survivable.* As a resorbable wall thins, both forces fall roughly in proportion and the ratio stays between 10× and 13×. The filled cell keeps its advantage while it degrades.
