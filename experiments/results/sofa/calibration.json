@@ -1,0 +1,4 @@
+{
+ "E_MPa_dry_buckles_at_0p05N": 0.08333333333333334,
+ "note": "all forces in summary.csv are for E = 1 MPa; multiply by E (MPa)"
+}

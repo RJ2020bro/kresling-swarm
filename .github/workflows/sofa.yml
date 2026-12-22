@@ -1,0 +1,44 @@
+name: sofa
+# Runs the SOFA rebuild of the original load case (quick smoke run) whenever the SOFA scene changes,
+# weekly, or by hand. The full sweep is `python sofa/run_sofa.py` (about 10 minutes).
+on:
+  push:
+    paths: ["sofa/**", ".github/workflows/sofa.yml"]
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+jobs:
+  sofa:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"        # SOFA v24.06's SofaPython3 is built for 3.10
+      - name: Cache SOFA
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/sofa
+          key: sofa-v24.06.00-linux
+      - name: Download SOFA v24.06 (ships SofaPython3 and SoftRobots)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/sofa && cd ~/sofa
+          curl -sSL -o sofa.zip https://github.com/sofa-framework/sofa/releases/download/v24.06.00/SOFA_v24.06.00_Linux.zip
+          unzip -q sofa.zip && rm sofa.zip
+      - run: sudo apt-get update && sudo apt-get install -y libopengl0 libglu1-mesa libgl1 libxkbcommon0 || true
+      - run: pip install "numpy<2" scipy pandas matplotlib
+      - name: Quick SOFA run
+        run: |
+          export SOFA_ROOT=~/sofa/SOFA_v24.06.00_Linux
+          export PYTHON310_HOME=$(python -c "import sys;print(sys.base_prefix)")
+          . sofa/env.sh
+          python sofa/run_sofa.py --quick --out /tmp/sofa-quick
+          python - <<'PY'
+          import pandas as pd
+          s = pd.read_csv("/tmp/sofa-quick/summary.csv").iloc[0]
+          assert s.core_volume_change_max < 1e-6, "core volume not held"
+          assert 1.5 < s.stiffness_ratio < 3.5, s.stiffness_ratio   # free-ended unit: ~2.2x
+          print("SOFA smoke run OK, free-end stiffness ratio", round(s.stiffness_ratio, 2))
+          PY

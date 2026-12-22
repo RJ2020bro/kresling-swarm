@@ -12,7 +12,10 @@ So the open question for a physical test is no longer "does the core help" but "
 real unit get from its end caps and neighbours, and how much does the force track core pressure". Both are cheap to
 measure. Two tracks below: rerun the simulation with logging, and a bench test.
 
-## Track A: rerun the SOFA twin with full logging (if you rebuild the scene)
+## Track A: rerun the SOFA twin with full logging
+
+The scene is rebuilt in `sofa/` and runs headless (`python sofa/run_sofa.py`); it already writes every row below to
+`experiments/results/sofa/curves.csv`. Use the template only for runs done in another SOFA setup.
 
 For each run record one row in `data/sofa_runs.csv` (template in `protocol/templates/`):
 
@@ -47,24 +50,26 @@ core pressure), two small clamps for the end conditions.
 2. Lay the unit on its side on the scale, zero it, and press the plate down in 1 mm steps until the diameter is 10%
    smaller. Record force (g x 0.00981 = N) and height at each step.
 3. Repeat with the ends free and with both ends clamped to a rigid frame.
-4. If you have the pressure gauge, record core pressure at each step.
+4. With the pressure gauge fitted, record core pressure at each step.
 5. Three repeats per unit; rest 2 minutes between repeats.
 
 **Data sheet.** `protocol/templates/bench_runs.csv`: unit_id, core (empty/water/bubble), end_condition, repeat,
 step, diameter_mm, height_mm, force_N, core_pressure_mmHg.
 
-**Analysis.** For each unit and end condition, the force at 10% squeeze. Report the core/empty ratio as median and
+**Also record the buckling load.** Keep pressing until the wall suddenly dents or folds inward and note the force just before. The SOFA rebuild predicts the core does NOT raise this load (it stiffens the unit, but the wall still dents locally), which is the opposite of what the board implies, so this one measurement decides between them.
+
+**Analysis.** For each unit and end condition, the force at 10% squeeze and the buckling force. Report the core/empty ratio as median and
 range over repeats for: ends free vs clamped, water vs bubble. Predictions from the rerun, written down before
 measuring: clamped water much higher than free water; free water about 2x empty; bubble well below water; force
-rising with pressure.
+rising with pressure; buckling force about the same with and without water.
 
 **Why this is worth doing.** It is the first physical check of the project's central claim, it needs no lab or
 human subjects (fine for OCSEF without new approvals), and every outcome is publishable in the paper: a match
-supports the twin, and a mismatch tells you which boundary condition the twin got wrong.
+supports the twin, and a mismatch shows which boundary condition the twin got wrong.
 
 ## What to write until the data exists
 
 "In simulation, a liquid core raised the force needed for a 10% radial squeeze 17-fold (0.841 N vs about 0.05 N),
 with the unit's ends held. An open re-analysis shows that this depends on how strongly the ends are restrained: with
-free ends the gain is about 2-fold." Use the 0.048 to 0.055 N baseline range when you give a percentage
-(+1,430% to +1,650%), or say 17-fold with 0.0495 N, and drop "1,652%" unless you state it uses the lowest baseline.
+free ends the gain is about 2-fold." Use the 0.048 to 0.055 N baseline range when giving a percentage
+(+1,430% to +1,650%), or say 17-fold with 0.0495 N, and drop "1,652%" unless it is stated to use the lowest baseline.

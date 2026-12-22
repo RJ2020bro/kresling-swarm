@@ -15,6 +15,36 @@ The original project (OCSEF 2026, Biomedical Engineering Honorable Mention) was 
 | `tests/` | Unit tests: volume, volume gradient, core limits, first-order volume preservation of a pinch, collapse blocking |
 
 
+## SOFA rebuild of the original scene (December 2026)
+
+The original SOFA files were lost, so `sofa/` rebuilds the scene from the board: SOFA v24.06 with SoftRobots, a closed,
+thick-walled Kresling unit 10 mm wide and 15 mm tall meshed in tetrahedra (`sofa/kresling_mesh.py`), corotational FEM,
+and the liquid core as a SoftRobots `SurfacePressureConstraint` holding the cavity volume fixed. An inward radial load on
+the side wall is ramped quasi-statically. Ten cases cover mesh refinement, wall thickness (0.2 to 0.5 mm), one vs three
+storeys, and free vs axially held ends (Figure 5; data in `experiments/results/sofa/`).
+
+| Result | Value |
+|---|---|
+| Core / dry stiffness, ends free | 2.2 to 2.7 in every case (the open model gives 2.2) |
+| Core / dry stiffness, ends held | 31 to 70 (58 → 70 with mesh refinement, so a lower bound) |
+| Core / dry load at which the wall loses stability | 0.90 to 1.04: the core does not delay buckling |
+| Cavity volume change with the core | below 1e-15 (constraint held exactly) |
+
+Two findings. First, SOFA confirms the open model: the core's gain depends on what stops the unit lengthening, about 2x
+with free ends and well above the board's 17x with held ends. Second, and new: in this rebuild the wall buckles locally
+(at the free rim, by a mode that keeps the volume) at the same load with or without the core. If the dry unit is made
+to buckle at the board's 0.05 N (E ≈ 0.083 MPa), the filled unit buckles there too, so the board's 0.841 N at 10% is not
+reproduced. Possible reasons: the original mesh may have been too coarse to represent local buckling, the load may have
+been applied differently, or the ends were held. The buckling load is not yet mesh-converged (0.72 → 0.60 N at E = 1 MPa
+from 1,296 to 2,304 tetrahedra). A physical test of buckling with and without a core is the cheapest way to settle it
+(`protocol/DATA-COLLECTION.md`).
+
+Run it: download the SOFA v24.06 Linux release, set `SOFA_ROOT` and `PYTHON310_HOME`, `source sofa/env.sh`, then
+`python sofa/run_sofa.py` (full sweep, about 10 minutes) and `python sofa/plot_sofa.py`. CI runs a quick version weekly
+(`.github/workflows/sofa.yml`).
+
+![SOFA rebuild](paper/figures/fig5_sofa_rebuild.png)
+
 ## December 2026 rerun: the board's own load case
 
 The original SOFA twin squeezed the unit 10% radially; the open model above compresses it axially. `experiments/radial_rerun.py`
