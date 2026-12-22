@@ -7,13 +7,13 @@ Research overview, December 2026. Code: github.com/RJ2020bro/kresling-swarm
 
 Devices placed inside blood vessels usually have to be removed later, which means a second procedure. A swarm of small robots made from materials the body absorbs could do the job and then dissolve. The problem is that resorbable materials are soft, and a device in a vessel has to push back against the wall.
 
-In earlier bench work (November 2025 to March 2026, advised by Mrs. Hanyin Silavong), I built a Kresling origami frame and filled it with a soybean oil core. The core raised the frame's rigidity by 1,600% (17 times), to 0.841 N of radial force. The project received an Honorable Mention in Biomedical Engineering at the 2026 Orange County Science and Engineering Fair.
+My original project (November 2025 to March 2026, advised by Mrs. Hanyin Silavong) was entirely computational. I designed a Kresling origami unit 10 mm across and 15 mm tall in Onshape, with a silk fibroin shell and a magnetic outer layer, and tested it as a finite-element digital twin in the SOFA framework (v22.12, with the SoftRobots plugin). The hollow "dry" skeleton buckled under a simulated systolic load of about 0.05 N. Adding a constant-volume constraint to the inner cavity, standing in for an incompressible soybean oil core, raised the simulated radial blocking force at a 10% deformation threshold to 0.841 N, about 1,600% (17 times) higher. I then simulated a swarm of 100 units moving through a vessel whose wall motion came from the Stanford EchoNet-Dynamic echocardiography dataset at heart rates up to 180 beats per minute. Rewriting the swarm controller as one vectorized NumPy matrix cut the time per frame from 142 ms to 18 ms, fast enough to keep up with the heart, and a PID controller held the swarm's centre of mass within 0.145 mm of its target path over 100 simulated trials. The project received an Honorable Mention in Biomedical Engineering at the 2026 Orange County Science and Engineering Fair.
 
-That result raised a question I could not answer on the bench: *why* does a liquid make a folded shell so much stiffer? This follow-up builds an open mechanical model of the cell to find out. The answer is specific:
+None of those numbers come from a physical specimen; they are simulation results. They also left a question the simulation could not answer by itself: *why* does a liquid make a folded shell so much stiffer, and how much should we trust the size of the effect? This follow-up builds a simpler, fully open mechanical model of one cell to find out. The answer is specific:
 
 1. **At small deformations the core does almost nothing.** It changes the cell's stiffness by less than 1.2%.
 2. **The core works by blocking collapse.** An empty cell resists compression up to a peak at about 47% compression and then gives way by folding inward. A filled cell cannot fold inward without changing its volume, so it keeps stiffening instead.
-3. **The 17× gain appears at about 54% compression** in the model, and the gain grows past it.
+3. **In this model the 17× ratio appears only at about 54% axial compression**, and the gain grows past it. The SOFA twin reported the same ratio at a 10% radial deformation threshold. The two models load the cell differently (axial here, radial in SOFA) and treat the panels differently (springs here, solid finite elements there), so they disagree on where the gain appears. That disagreement is the main thing a physical test now has to settle.
 4. **The fluid has to be nearly incompressible.** A core with dissolved gas bubbles loses most of the benefit.
 5. **The benefit survives thinning of the walls.** If the shell erodes to a quarter of its thickness, the filled cell is still about 10 times stronger than an empty one of the same thickness.
 
@@ -21,7 +21,7 @@ That result raised a question I could not answer on the bench: *why* does a liqu
 
 A Kresling pattern is a twisted origami tube. Compressing it makes the panels rotate and fold, so the tube shortens and twists at the same time ([Guest & Pellegrino 1994](https://doi.org/10.1115/1.2901553)). This makes it easy to fold small and expand inside the body, but it also means the structure is soft along the folding path.
 
-Origami structures can be modelled as a network of bars (the panel edges) and hinges (the folds), which captures both stretching and folding at low cost ([Liu & Paulino 2017](https://doi.org/10.1098/rspa.2017.0348)). My original project used a finite-element digital twin in SOFA ([Faure et al. 2012](https://doi.org/10.1007/8415_2012_125)), vectorized to run faster and checked against cardiac motion from the Stanford EchoNet-Dynamic dataset ([Ouyang et al. 2020](https://doi.org/10.1038/s41586-020-2145-8)). The new model here is simpler and fully open so that the mechanism can be isolated and tested.
+Origami structures can be modelled as a network of bars (the panel edges) and hinges (the folds), which captures both stretching and folding at low cost ([Liu & Paulino 2017](https://doi.org/10.1098/rspa.2017.0348)). My original project used a finite-element digital twin in SOFA ([Faure et al. 2012](https://doi.org/10.1007/8415_2012_125)), driven by cardiac wall motion from the Stanford EchoNet-Dynamic dataset ([Ouyang et al. 2020](https://doi.org/10.1038/s41586-020-2145-8)). The new model here is simpler and fully open, so that the mechanism can be isolated and checked independently of the SOFA setup.
 
 ## 2. Model
 
@@ -52,7 +52,7 @@ Origami structures can be modelled as a network of bars (the panel edges) and hi
 
 ![Force and ratio](figures/fig2_force_ratio.png)
 
-**Figure 2. Large compression. (a)** Force needed to compress one cell, empty and filled (log scale). The empty cell peaks at 1.13 (in units of *EA*) at about 47% compression and then gives way. The filled cell keeps getting stiffer: 3.3 at 30%, 11.7 at 50% and 52 at 70%. **(b)** Ratio of filled to empty force. It is 1.6 at the start, 3.4 at 30% and 13 at 50%. It reaches 17, the gain measured on the bench, at about 54% compression.
+**Figure 2. Large compression. (a)** Force needed to compress one cell, empty and filled (log scale). The empty cell peaks at 1.13 (in units of *EA*) at about 47% compression and then gives way. The filled cell keeps getting stiffer: 3.3 at 30%, 11.7 at 50% and 52 at 70%. **(b)** Ratio of filled to empty force. It is 1.6 at the start, 3.4 at 30% and 13 at 50%. It reaches 17, the gain the SOFA twin reported at 10% radial deformation, only at about 54% axial compression.
 
 **Why.** Folding a Kresling cell flat requires its enclosed volume to shrink. An empty cell can do that, so past a point the cheapest way to shorten it is to fold inward and the force drops. A filled cell cannot lose volume, so its rings have to expand outward (radius 1.41 at 50% compression, compared with 1.09 for the empty cell) and its panels have to stretch. Stretching is far stiffer than folding, so the force keeps rising. The core does not stiffen the walls; it takes away the easy way to collapse.
 
@@ -83,13 +83,13 @@ Origami structures can be modelled as a network of bars (the panel edges) and hi
 
 - The model is quasi-static and uses simple springs. It does not include fluid flow, viscosity, leakage, or the chemistry of degradation.
 - Shapes are assumed to stay symmetric. Real cells may buckle unevenly, which would lower the empty cell's peak.
-- The model is dimensionless and was not fitted to my bench specimens. It explains the mechanism and the size of the effect; it does not predict the 0.841 N value.
-- Axial compression was modelled. The bench test measured radial force, and loading in a real vessel is mixed and cyclic.
+- The model is dimensionless and has not been fitted to any physical specimen; neither has the SOFA twin. It explains the mechanism and the size of the effect; it does not predict the 0.841 N value.
+- Axial compression was modelled. The SOFA twin reported radial blocking force, and loading in a real vessel is mixed and cyclic.
 - One geometry family was studied in depth.
 
 ## 5. Next steps
 
-1. **Match the model to the bench.** Measure the empty and filled force curves on physical cells across compression and fit *EA* and κ, so the model can predict newtons.
+1. **Build and test physical cells.** Print or fold empty and oil-filled cells at the 10 mm scale, measure their force curves in axial and radial compression, and fit *EA* and κ. This is the first test of either model against a real object, and it decides whether the gain appears near 10% or near 50% deformation.
 2. **Test the gas prediction.** Fill cells with degassed and deliberately aerated oil and compare.
 3. **Degradation over time.** Hold cells in a saline or plasma substitute at body temperature and measure force weekly, to test whether the ratio holds as the wall erodes, as the model predicts.
 4. **Radial and cyclic loading** in a soft tube that mimics a vessel, including pulsing pressure.

@@ -2,7 +2,7 @@
 
 Mechanics of a bioresorbable Kresling origami microrobot for intravascular work: why a liquid core makes a soft, dissolvable frame hold its shape.
 
-The bench result from the original project (OCSEF 2026, Biomedical Engineering Honorable Mention): a Kresling origami frame filled with soybean oil raised structural rigidity by 1,600%, to 0.841 N of radial force. This repository is the follow-up computational study. It asks *how* the core does that, what limits it, and what it means for a device that has to keep working while it dissolves.
+The original project (OCSEF 2026, Biomedical Engineering Honorable Mention) was a SOFA finite-element digital twin: adding a constant-volume (soybean oil) core to a 10 mm silk-fibroin Kresling unit raised its simulated radial blocking force from about 0.05 N to 0.841 N (about 1,600%), and a vectorized 100-unit swarm controller ran at 18 ms per frame (from 142 ms) against EchoNet-Dynamic heart motion at up to 180 BPM. These are simulation results; no physical specimen has been tested yet. This repository is the follow-up computational study. It asks *how* the core does that, what limits it, and what it means for a device that has to keep working while it dissolves.
 
 ## What is here
 

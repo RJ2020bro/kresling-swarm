@@ -84,6 +84,10 @@ for i, (args, t, col) in enumerate([((1, 1, c.phi0, 0.6), "Reference cell", "#33
 # 3. Liquid core: enclosed volume held at its reference value. Caps (sealing membranes) are not drawn.
 fig.savefig("figures/fig1_geometry.png"); check_figure(fig, "figures/fig1_geometry.png", final_width_in=7.2, min_pt=7); plt.close(fig)
 
+# ---- Figure 2: force along the folding path, empty vs liquid core
+bb = P[P.tag == "base"].pivot(index="compression", columns="core", values="F")
+e, f = bb["none"], bb["incompressible"]
+ratio = f / e
 fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8))
 ax = axes[0]
 ax.plot(e.index * 100, e.values, color=CE, lw=1.8, ls="--", label="empty")
@@ -95,7 +99,7 @@ ax.legend(loc="upper left", fontsize=7)
 ax = axes[1]
 ax.plot(ratio.index[1:] * 100, ratio.values[1:], color="#333333", lw=1.8)
 ax.axhline(17, color="#c2571a", lw=1, ls=":")
-ax.text(2, 19.5, "17x (the measured 1,600% rise)", fontsize=7, color="#a04512")
+ax.text(2, 19.5, "17x (the SOFA twin's 1,600% rise)", fontsize=7, color="#a04512")
 ax.set_yscale("log"); ax.set_xlabel("Axial compression (%)"); ax.set_ylabel("Core / empty force ratio")
 ax.set_title("How much the core helps")
 for a_ in axes: a_.margins(x=0.03)
@@ -107,9 +111,19 @@ fig.tight_layout()
 # 1. One hexagonal Kresling cell, bar-and-hinge model, hinge/bar ratio 1e-3, compressed from 0 to 70% in 43 steps.
 # 2. At each height the ring radii and twist minimise elastic energy (SLSQP); liquid core holds the enclosed volume fixed.
 # 3. Axial force = minus the derivative of the minimised energy with respect to height.
-# 4. Panel b divides the two forces at each compression; the dotted line is the 17-fold rise measured on the bench prototype.
+# 4. Panel b divides the two forces at each compression; the dotted line is the 17-fold rise reported by the original SOFA digital twin (at 10% radial deformation).
 fig.savefig("figures/fig2_force_ratio.png"); check_figure(fig, "figures/fig2_force_ratio.png", final_width_in=7.2, min_pt=7); plt.close(fig)
 
+# ---- Figure 3: force at 50% compression, bulk-modulus sweep and design / erosion cases
+def at50(tag, core):
+    q = P[(P.tag == tag) & (P.core == core)]
+    return float(q.F.values[(q.compression - 0.5).abs().values.argmin()])
+Bs = [0.01, 0.1, 1, 10, 100]
+F50 = [at50(f"bulk={B:g}", "compressible") for B in Bs]
+fi, fe = at50("base", "incompressible"), at50("base", "none")
+rows = [(name, at50(tag, "none"), at50(tag, "incompressible")) for name, tag in [
+    ("base (n=6, \u03ba=1e-3)", "base"), ("\u03ba=1e-4", "kappa=0.0001"), ("\u03ba=1e-2", "kappa=0.01"), ("n=5", "n=5"), ("n=8", "n=8"),
+    ("sheet 75%", "thickness=0.75"), ("sheet 50%", "thickness=0.5"), ("sheet 25%", "thickness=0.25")]]
 R_ = pd.DataFrame(rows, columns=["case", "f_empty", "f_core"]); R_["ratio"] = R_.f_core / R_.f_empty
 print(R_.round(3).to_string(index=False))
 fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8))
