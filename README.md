@@ -14,6 +14,19 @@ The original project (OCSEF 2026, Biomedical Engineering Honorable Mention) was 
 | `paper/` | The research overview |
 | `tests/` | Unit tests: volume, volume gradient, core limits, first-order volume preservation of a pinch, collapse blocking |
 
+
+## December 2026 rerun: the board's own load case
+
+The original SOFA twin squeezed the unit 10% radially; the open model above compresses it axially. `experiments/radial_rerun.py`
+runs the radial case. A liquid-filled unit squeezed 10% keeps its volume by getting about 23% longer, so the core's effect
+depends on what resists that lengthening: about 2.2x with free ends, rising to the board's 17x only when the ends are held
+with an axial restraint of about 86 EA/R (Figure 4a). The force also tracks core pressure almost linearly, so an air bubble
+in the fill loses most of the gain (Figure 4b). This explains the gap between the twin (17x at 10%) and the open axial model
+(17x at about 54%), and it makes end restraint and fill quality the two things a physical test must measure.
+A bench protocol and data templates are in `protocol/DATA-COLLECTION.md`.
+
+![Radial rerun](paper/figures/fig4_radial_rerun.png)
+
 ## Quick start
 
 ```bash

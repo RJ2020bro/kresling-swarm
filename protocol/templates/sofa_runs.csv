@@ -1,0 +1,1 @@
+run_id,stage,end_condition,load_axis,load_step_N,deformation_pct,force_N,core_pressure_mmHg,length_change_pct,mesh_elements,youngs_modulus_MPa,poisson

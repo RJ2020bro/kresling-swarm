@@ -64,6 +64,9 @@ EchoNet-Dynamic (7.04 GB, 10,030 apical four-chamber echocardiography videos; wa
 ## Things to reconcile before reusing these numbers
 - 1,600% vs 1,652%, 0.841 N vs 0.845 N, and a 0.05 N vs 0.061 N baseline appear on different pages. Pick one set
   (0.0495 N to 0.841 N is exactly 17 times, i.e. +1,600%) and say which stage it describes.
+  Resolved arithmetic (Dec 2026): 0.841 / 0.048 = 17.52, which is exactly "+1,652%", so that figure uses the lowest
+  v1 baseline trial. Against the full baseline range 0.048-0.055 N the rise is +1,430% to +1,650%; against 0.051 N
+  it is +1,550%. The 0.061 N to 0.845 N pair is a different (retest) stage and gives +1,285%; don't mix it in.
 - The board ties the 0.841 N target to "Society of Thoracic Surgeons safety standards". STS guidelines are not
   known to set a radial-force number for intravascular devices, and the target equals the result to three digits.
   Unless the exact source can be cited, describe 0.84 N as the project's own design target, not an STS standard.
