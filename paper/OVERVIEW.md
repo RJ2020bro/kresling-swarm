@@ -89,6 +89,16 @@ Why this matters: a blocked artery is usually reopened with a permanent metal st
 
 The original SOFA twin squeezed the unit radially, so I ran that case in the open model too. A liquid-filled unit squeezed 10% keeps its volume by getting about 23% longer. With free ends that costs little, and the core raises the force only 2.2-fold. The gain reaches the twin's 17-fold only when the ends are restrained with an axial stiffness of about 86 *EA*/*R*, and it keeps climbing beyond that (53-fold at 300). The force also rises almost linearly with core pressure, so a fill with a bubble keeps little of the effect (1.4-fold at *B̂* = 1). This reconciles the two models: the twin's 17-fold at 10% implies its unit's ends were effectively held, which a real unit would get from end caps and neighbouring units. How much restraint a real unit gets is the first thing to measure; a bench protocol is in the repository (`protocol/DATA-COLLECTION.md`).
 
+### The original scene, rebuilt in SOFA (December 2026)
+
+![SOFA rebuild](figures/fig5_sofa_rebuild.png)
+
+**Figure 5. (a)** Force against radial deformation for the base unit (three storeys, 0.3 mm wall), dry and filled, ends free and held. **(b)** How much stiffer the core makes the unit, across ten cases. **(c)** The load at which the wall loses stability, core relative to dry.
+
+Because the original SOFA files were lost, I rebuilt the scene in SOFA v24.06 with the SoftRobots plugin: a closed, thick-walled Kresling unit 10 mm wide and 15 mm tall, corotational finite elements, and the liquid core as a constraint that holds the cavity volume fixed. An inward radial load on the side wall was ramped slowly, across ten cases that vary mesh density, wall thickness (0.2 to 0.5 mm), number of storeys and end conditions.
+
+SOFA agrees with the open model on the main point. With free ends the core makes the unit 2.2 to 2.7 times stiffer in every case, close to the open model's 2.2. With the ends held it makes the unit 31 to 70 times stiffer, well above the board's 17. The new result is about buckling: the wall dents inward locally, near the free rim, at the same load with or without the core (ratio 0.90 to 1.04), because the dent does not need to change the enclosed volume. If the dry unit is set to buckle at the board's 0.05 N, the filled unit buckles there too, so this rebuild does not reproduce 0.841 N at 10% deformation. The original mesh may have been too coarse to show local buckling, or the load may have been applied differently; the buckling load here is also not yet mesh-converged (it fell 17% when the mesh was refined). Whether a liquid core delays buckling in a real unit is the single most useful thing a bench test can measure.
+
 ## 4. Limitations
 
 - The model is quasi-static and uses simple springs. It does not include fluid flow, viscosity, leakage, or the chemistry of degradation.

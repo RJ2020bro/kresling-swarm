@@ -41,6 +41,8 @@ One figure per result, maximum three figures: the fold geometry, the force compa
 
 **Rerun of the radial load case (open model, Dec 2026).** At a 10% radial squeeze the liquid-filled unit lengthens about 23% to keep its volume. The core-to-empty force ratio is 2.2 with free ends and reaches the SOFA twin's 17 only with an axial end restraint of about 86 EA/R; it scales with core pressure, so a bubble in the fill removes most of the gain. Figure: kresling-swarm `paper/figures/fig4_radial_rerun.png`; data: `experiments/results/radial_rerun.csv`, `radial_pressure.csv`. Baseline note: +1,652% uses the lowest dry trial (0.048 N); across 0.048 to 0.055 N the rise is +1,430% to +1,650%.
 
+**SOFA rebuild (Dec 2026).** Scene rebuilt in SOFA v24.06 + SoftRobots (closed thick-walled Kresling FEM unit, 10 x 15 mm; core = SurfacePressureConstraint at zero volume growth; radial side-wall load). Core/dry stiffness 2.2-2.7 with free ends, 31-70 with held ends; core/dry instability load 0.90-1.04, i.e. the core does not delay local wall buckling, so 0.841 N at 10% is not reproduced when the dry unit is calibrated to buckle at 0.05 N. Code: kresling-swarm `sofa/`; data `experiments/results/sofa/`; figure `paper/figures/fig5_sofa_rebuild.png`.
+
 ## 5. Limitations
 
 Write these yourself and do not soften them. Candidates:
