@@ -45,6 +45,24 @@ Run it: download the SOFA v24.06 Linux release, set `SOFA_ROOT` and `PYTHON310_H
 
 ![SOFA rebuild](paper/figures/fig5_sofa_rebuild.png)
 
+### Mesh convergence (December 23)
+
+`sofa/convergence.py` reruns the free-end, three-storey, 0.3 mm case at five mesh sizes (SOFA simulation, forces at E = 1 MPa;
+data in `experiments/results/sofa/convergence_free.csv`).
+
+| Tetrahedra | Dry instability load (N) | Core instability load (N) | Core / dry, instability | Core / dry, stiffness |
+|---|---|---|---|---|
+| 1,296 | 0.72 | 0.75 | 1.04 | 2.24 |
+| 2,304 | 0.60 | 0.61 | 1.02 | 2.26 |
+| 3,600 | 0.51 | 0.51 | 0.99 | 2.22 |
+| 5,184 | 0.46 | 0.45 | 0.98 | 2.16 |
+| 7,056 | 0.41 | 0.40 | 0.98 | 2.13 |
+
+The absolute buckling load is still falling at 7,056 tetrahedra (the wall has one element through its thickness, which is
+too stiff in bending), so it is not a converged number. The ratios are stable: with free ends the core does not raise the
+load at which the wall buckles (0.98 to 1.04 at every mesh), and it roughly doubles small-load stiffness (2.1 to 2.3).
+Refining the mesh moves the result further from the board's 0.841 N, not toward it. A bench test is still the deciding step.
+
 ## December 2026 rerun: the board's own load case
 
 The original SOFA twin squeezed the unit 10% radially; the open model above compresses it axially. `experiments/radial_rerun.py`
