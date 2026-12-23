@@ -63,6 +63,41 @@ too stiff in bending), so it is not a converged number. The ratios are stable: w
 load at which the wall buckles (0.98 to 1.04 at every mesh), and it roughly doubles small-load stiffness (2.1 to 2.3).
 Refining the mesh moves the result further from the board's 0.841 N, not toward it. A bench test is still the deciding step.
 
+### Reconstruction of the original design (December 23)
+
+The original SOFA files and Onshape model are gone, so this rebuilds the unit from the OCSEF write-up (Jan 6 2026),
+the presentation script and the project slides. It is a reconstruction, not the original model. SOFA simulation only.
+
+Taken from the documents: 4.0 mm diameter, 2.0 mm folded height (a 4 x 2 mm cylinder is exactly the 25.13 mm³ `v_init`
+in the slide code), silk fibroin wall with an iron-oxide magnetic outer layer, sealed soybean-oil core (K = 1.5 GPa,
+volume penalty P = -K dV/V0), field below 50 mT, dry skeleton buckling at 0.051 N, reported 0.841 N and +1,652%.
+Assumed here: one storey, hexagonal Kresling, wall 0.10 / 0.15 / 0.20 mm, Poisson 0.45, the magnetic layer's mechanical
+effect folded into the wall, and the field's net action as an axial contraction force on the top cap. With E near
+0.35 MPa against K = 1.5 GPa the penalty is effectively incompressible, so the core is modelled as fixed volume.
+
+`sofa/original_size.py` (`experiments/results/sofa/original_size.csv`):
+
+| Wall (mm) | Ends | Core / dry, small-load stiffness | Core / dry, buckling load |
+|---|---|---|---|
+| 0.10 | free | 1.26 | 1.03 |
+| 0.10 | held | 27.3 | 0.86 |
+| 0.15 | free | 1.22 | 0.99 |
+| 0.15 | held | 25.2 | 0.93 |
+| 0.20 | free | 1.18 | 1.00 |
+| 0.20 | held | 21.8 | 0.89 |
+
+`sofa/magneto.py` (`experiments/results/sofa/magneto_w0.15_k4.csv`): contracting the unit first with an axial force of
+0.1 to 2 times the dry buckling load raises core pressure (0.004 to 0.017 MPa at E = 1 MPa) but leaves the radial
+buckling load unchanged within the 6% ramp step, dry or filled. A rough estimate of what 50 mT can do on an iron-oxide
+silk shell this size (magnetization about 30 kA/m, an assumption) is a few millinewtons, about 0.1 of the dry buckling
+load.
+
+Reading: at the original size the core gives a stiffness gain of the board's order (about 17x reported, 22 to 27x here)
+only when the ends are held, and in no case does it delay buckling. If the board's 0.841 N came from scaling the dry
+failure load (0.051 N) by a stiffness gain, that would give a number of this size, but it is a force the unit would not
+carry before buckling in this model. This is a hypothesis about how the number arose; the original scripts that would
+settle it are lost. A bench test with and without a core remains the deciding step.
+
 ## December 2026 rerun: the board's own load case
 
 The original SOFA twin squeezed the unit 10% radially; the open model above compresses it axially. `experiments/radial_rerun.py`
