@@ -128,6 +128,12 @@ python -c "from kresling.folding import FoldingCell; import numpy as np; c = Fol
 Each ring of the Kresling stack is a regular n-gon; the side panels are triangulated by verticals and diagonals. Every edge is an axial bar (stiffness EA/L) and every fold is a rotational hinge (stiffness k per unit length). The ends are closed by thin sealing membranes, which hold the liquid but do not brace the rings. Quantities are non-dimensional (ring radius R = 1, EA = 1), so the hinge-to-bar ratio kappa = k/EA carries the sheet thickness (kappa scales as t^2). A liquid core enters only through the enclosed volume.
 
 
+## Data and code availability
+All code, meshes and result files are in this repository under the MIT licence. Every number in this README is a
+simulation result read from `experiments/results/`; `FIGURES.md` maps each figure and number to its command and file, and
+`tests/test_headline.py` checks them. The original 2025 SOFA files were lost; `sofa/` is a documented reconstruction. No
+physical test data exists yet; `protocol/DATA-COLLECTION.md` describes the bench test that would supply it.
+
 ## Limitations
 
 - Every number here is a finite-element simulation. No physical unit has been tested yet; a bench test with and without the core is the next step.
