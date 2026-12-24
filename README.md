@@ -1,5 +1,7 @@
 # Kresling swarm
 
+[![CI](https://github.com/RJ2020bro/kresling-swarm/actions/workflows/ci.yml/badge.svg)](https://github.com/RJ2020bro/kresling-swarm/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+
 Mechanics of a bioresorbable Kresling origami microrobot for intravascular work: why a liquid core makes a soft, dissolvable frame hold its shape.
 
 The original project (OCSEF 2026, Biomedical Engineering Honorable Mention) was a SOFA finite-element digital twin: adding a constant-volume (soybean oil) core to a 10 mm silk-fibroin Kresling unit raised its simulated radial blocking force from about 0.05 N to 0.841 N (about 1,600%), and a vectorized 100-unit swarm controller ran at 18 ms per frame (from 142 ms) against EchoNet-Dynamic heart motion at up to 180 BPM. These are simulation results; no physical specimen has been tested yet. This repository is the follow-up computational study. It asks *how* the core does that, what limits it, and what it means for a device that has to keep working while it dissolves.
@@ -121,6 +123,15 @@ python -c "from kresling.folding import FoldingCell; import numpy as np; c = Fol
 ## Model in one paragraph
 
 Each ring of the Kresling stack is a regular n-gon; the side panels are triangulated by verticals and diagonals. Every edge is an axial bar (stiffness EA/L) and every fold is a rotational hinge (stiffness k per unit length). The ends are closed by thin sealing membranes, which hold the liquid but do not brace the rings. Quantities are non-dimensional (ring radius R = 1, EA = 1), so the hinge-to-bar ratio kappa = k/EA carries the sheet thickness (kappa scales as t^2). A liquid core enters only through the enclosed volume.
+
+
+## Limitations
+
+- Every number here is a finite-element simulation. No physical unit has been tested yet; a bench test with and without the core is the next step.
+- The model is a reconstruction. The original files were lost, and wall thickness was not recorded, so it is varied from 0.10 to 0.20 mm.
+- The original project reported a 0.841 N blocking force. This rebuild does not reproduce it as a load the unit can carry.
+- The absolute buckling load is not mesh-converged; ratios between cases are more reliable than absolute forces.
+- Degradation of silk and leakage of the oil core over time are not modelled.
 
 ## License
 
