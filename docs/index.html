@@ -1,0 +1,368 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kresling swarm · Docs</title><meta name="description" content="Kresling swarm documentation: quick start, API, reproducing the results.">
+<meta name="theme-color" content="#0b0e12"><style>:root{--bg:#0b0e12;--ink:#eef0f2;--dim:#9aa3ad;--line:rgba(255,255,255,.12);--acc:#7fe0c8;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+.top{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) 20px 12px;background:rgba(11,14,18,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .mark{width:22px;height:22px}.top b{font:600 15px var(--sans)}.top nav{margin-left:auto;display:flex;gap:16px;font-size:14px}
+.top a{color:var(--ink);text-decoration:none;padding:6px 0}.top a:hover{color:var(--acc)}
+.wrap{display:grid;grid-template-columns:220px minmax(0,760px);gap:48px;max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+aside{position:sticky;top:72px;align-self:start;font-size:13.5px;max-height:calc(100vh - 90px);overflow:auto}
+aside a{display:block;color:var(--dim);text-decoration:none;padding:4px 0;border-left:2px solid transparent;padding-left:10px}aside a:hover{color:var(--ink);border-color:var(--acc)}
+main{min-width:0;overflow-wrap:anywhere}main h1{font:600 42px/1.05 var(--serif);margin:0 0 12px;letter-spacing:-.01em}
+main h2{font:600 26px/1.2 var(--serif);margin:48px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+main h3{font:600 18px/1.3 var(--sans);margin:28px 0 6px}
+main a{color:var(--acc)}main p,main li{color:#d6dbe0}
+code{font:13.5px var(--mono);background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px}
+pre{background:#11151b;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:600}
+img{max-width:100%;height:auto;border-radius:10px;background:#fff}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.foot{max-width:1080px;margin:0 auto;padding:24px 20px 40px;color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}aside{display:none}main h1{font-size:34px}.top nav{gap:12px}}
+</style></head><body>
+<header class="top" style="color:#7fe0c8"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".5"/><circle cx="12" cy="12" r="4.2" fill="currentColor"/></svg><b style="color:var(--ink)">Kresling swarm</b><nav aria-label="Site"><a href="../">Live demo</a><a href="./" aria-current="page">Docs</a><a href="https://github.com/RJ2020bro/kresling-swarm">GitHub</a></nav></header>
+<div class="wrap"><aside aria-label="On this page"><a href="#what-is-here">What is here</a><a href="#sofa-rebuild-of-the-original-scene-december-2026">SOFA rebuild of the original scene (December 2026)</a><a href="#december-2026-rerun-the-boards-own-load-case">December 2026 rerun: the board&#x27;s own load case</a><a href="#quick-start">Quick start</a><a href="#model-in-one-paragraph">Model in one paragraph</a><a href="#data-and-code-availability">Data and code availability</a><a href="#limitations">Limitations</a><a href="#license">License</a><a href="#figures-and-numbers-where-each-one-comes-from">Figures and numbers: where each one comes from</a><a href="#headline-numbers">Headline numbers</a></aside><main id="main"><h1 id="kresling-swarm">Kresling swarm</h1>
+<p>Mechanics of a bioresorbable Kresling origami microrobot for intravascular work: why a liquid core makes a soft, dissolvable frame hold its shape.</p>
+<p>The original project (OCSEF 2026, Biomedical Engineering Honorable Mention) was a SOFA finite-element digital twin: adding a constant-volume (soybean oil) core to a 10 mm silk-fibroin Kresling unit raised its simulated radial blocking force from about 0.05 N to 0.841 N (about 1,600%), and a vectorized 100-unit swarm controller ran at 18 ms per frame (from 142 ms) against EchoNet-Dynamic heart motion at up to 180 BPM. These are simulation results; no physical specimen has been tested yet. This repository is the follow-up computational study. It asks <em>how</em> the core does that, what limits it, and what it means for a device that has to keep working while it dissolves.</p>
+<h2 id="what-is-here">What is here</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kresling/model.py</code></td>
+<td>Linear bar-and-hinge model of a capped Kresling stack, with an empty, compressible or incompressible core (volume constraint by Lagrange multiplier)</td>
+</tr>
+<tr>
+<td><code>kresling/folding.py</code></td>
+<td>Large-deformation folding path of one cell: energy minimisation at each height, with the same core options and an erosion (sheet-thickness) parameter</td>
+</tr>
+<tr>
+<td><code>experiments/</code></td>
+<td>The scripts that produce every figure and table in the paper</td>
+</tr>
+<tr>
+<td><code>paper/</code></td>
+<td>The research overview</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>Unit tests: volume, volume gradient, core limits, first-order volume preservation of a pinch, collapse blocking</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sofa-rebuild-of-the-original-scene-december-2026">SOFA rebuild of the original scene (December 2026)</h2>
+<p>The original SOFA files were lost, so <code>sofa/</code> rebuilds the scene from the board: SOFA v24.06 with SoftRobots, a closed,
+thick-walled Kresling unit 10 mm wide and 15 mm tall meshed in tetrahedra (<code>sofa/kresling_mesh.py</code>), corotational FEM,
+and the liquid core as a SoftRobots <code>SurfacePressureConstraint</code> holding the cavity volume fixed. An inward radial load on
+the side wall is ramped quasi-statically. Ten cases cover mesh refinement, wall thickness (0.2 to 0.5 mm), one vs three
+storeys, and free vs axially held ends (Figure 5; data in <code>experiments/results/sofa/</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Core / dry stiffness, ends free</td>
+<td>2.2 to 2.7 in every case (the open model gives 2.2)</td>
+</tr>
+<tr>
+<td>Core / dry stiffness, ends held</td>
+<td>31 to 70 (58 → 70 with mesh refinement, so a lower bound)</td>
+</tr>
+<tr>
+<td>Core / dry load at which the wall loses stability</td>
+<td>0.90 to 1.04: the core does not delay buckling</td>
+</tr>
+<tr>
+<td>Cavity volume change with the core</td>
+<td>below 1e-15 (constraint held exactly)</td>
+</tr>
+</tbody>
+</table>
+<p>Two findings. First, SOFA confirms the open model: the core's gain depends on what stops the unit lengthening, about 2x
+with free ends and well above the board's 17x with held ends. Second, and new: in this rebuild the wall buckles locally
+(at the free rim, by a mode that keeps the volume) at the same load with or without the core. If the dry unit is made
+to buckle at the board's 0.05 N (E ≈ 0.083 MPa), the filled unit buckles there too, so the board's 0.841 N at 10% is not
+reproduced. Possible reasons: the original mesh may have been too coarse to represent local buckling, the load may have
+been applied differently, or the ends were held. The buckling load is not yet mesh-converged (0.72 → 0.60 N at E = 1 MPa
+from 1,296 to 2,304 tetrahedra). A physical test of buckling with and without a core is the cheapest way to settle it
+(<code>protocol/DATA-COLLECTION.md</code>).</p>
+<p>Run it: download the SOFA v24.06 Linux release, set <code>SOFA_ROOT</code> and <code>PYTHON310_HOME</code>, <code>source sofa/env.sh</code>, then
+<code>python sofa/run_sofa.py</code> (full sweep, about 10 minutes) and <code>python sofa/plot_sofa.py</code>. CI runs a quick version weekly
+(<code>.github/workflows/sofa.yml</code>).</p>
+<p><img alt="SOFA rebuild" src="img/fig5_sofa_rebuild.png" /></p>
+<h3 id="mesh-convergence-december-23">Mesh convergence (December 23)</h3>
+<p><code>sofa/convergence.py</code> reruns the free-end, three-storey, 0.3 mm case at five mesh sizes (SOFA simulation, forces at E = 1 MPa;
+data in <code>experiments/results/sofa/convergence_free.csv</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Tetrahedra</th>
+<th>Dry instability load (N)</th>
+<th>Core instability load (N)</th>
+<th>Core / dry, instability</th>
+<th>Core / dry, stiffness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,296</td>
+<td>0.72</td>
+<td>0.75</td>
+<td>1.04</td>
+<td>2.24</td>
+</tr>
+<tr>
+<td>2,304</td>
+<td>0.60</td>
+<td>0.61</td>
+<td>1.02</td>
+<td>2.26</td>
+</tr>
+<tr>
+<td>3,600</td>
+<td>0.51</td>
+<td>0.51</td>
+<td>0.99</td>
+<td>2.22</td>
+</tr>
+<tr>
+<td>5,184</td>
+<td>0.46</td>
+<td>0.45</td>
+<td>0.98</td>
+<td>2.16</td>
+</tr>
+<tr>
+<td>7,056</td>
+<td>0.41</td>
+<td>0.40</td>
+<td>0.98</td>
+<td>2.13</td>
+</tr>
+</tbody>
+</table>
+<p>The absolute buckling load is still falling at 7,056 tetrahedra (the wall has one element through its thickness, which is
+too stiff in bending), so it is not a converged number. The ratios are stable: with free ends the core does not raise the
+load at which the wall buckles (0.98 to 1.04 at every mesh), and it roughly doubles small-load stiffness (2.1 to 2.3).
+Refining the mesh moves the result further from the board's 0.841 N, not toward it. A bench test is still the deciding step.</p>
+<h3 id="reconstruction-of-the-original-design-december-23">Reconstruction of the original design (December 23)</h3>
+<p>The original SOFA files and Onshape model are gone, so this rebuilds the unit from the OCSEF write-up (Jan 6 2026),
+the presentation script and the project slides. It is a reconstruction, not the original model. SOFA simulation only.</p>
+<p>Taken from the documents: 4.0 mm diameter, 2.0 mm folded height (a 4 x 2 mm cylinder is exactly the 25.13 mm³ <code>v_init</code>
+in the slide code), silk fibroin wall with an iron-oxide magnetic outer layer, sealed soybean-oil core (K = 1.5 GPa,
+volume penalty P = -K dV/V0), field below 50 mT, dry skeleton buckling at 0.051 N, reported 0.841 N and +1,652%.
+Assumed here: one storey, hexagonal Kresling, wall 0.10 / 0.15 / 0.20 mm, Poisson 0.45, the magnetic layer's mechanical
+effect folded into the wall, and the field's net action as an axial contraction force on the top cap. With E near
+0.35 MPa against K = 1.5 GPa the penalty is effectively incompressible, so the core is modelled as fixed volume.</p>
+<p><code>sofa/original_size.py</code> (<code>experiments/results/sofa/original_size.csv</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Wall (mm)</th>
+<th>Ends</th>
+<th>Core / dry, small-load stiffness</th>
+<th>Core / dry, buckling load</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.10</td>
+<td>free</td>
+<td>1.26</td>
+<td>1.03</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>held</td>
+<td>27.3</td>
+<td>0.86</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>free</td>
+<td>1.22</td>
+<td>0.99</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>held</td>
+<td>25.2</td>
+<td>0.93</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>free</td>
+<td>1.18</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>held</td>
+<td>21.8</td>
+<td>0.89</td>
+</tr>
+</tbody>
+</table>
+<p><code>sofa/magneto.py</code> (<code>experiments/results/sofa/magneto_w0.15_k4.csv</code>): contracting the unit first with an axial force of
+0.1 to 2 times the dry buckling load raises core pressure (0.004 to 0.017 MPa at E = 1 MPa) but leaves the radial
+buckling load unchanged within the 6% ramp step, dry or filled. A rough estimate of what 50 mT can do on an iron-oxide
+silk shell this size (magnetization about 30 kA/m, an assumption) is a few millinewtons, about 0.1 of the dry buckling
+load.</p>
+<p>Reading: at the original size the core gives a stiffness gain of the board's order (about 17x reported, 22 to 27x here)
+only when the ends are held, and in no case does it delay buckling. If the board's 0.841 N came from scaling the dry
+failure load (0.051 N) by a stiffness gain, that would give a number of this size, but it is a force the unit would not
+carry before buckling in this model. This is a hypothesis about how the number arose; the original scripts that would
+settle it are lost. A bench test with and without a core remains the deciding step.</p>
+<h2 id="december-2026-rerun-the-boards-own-load-case">December 2026 rerun: the board's own load case</h2>
+<p>The original SOFA twin squeezed the unit 10% radially; the open model above compresses it axially. <code>experiments/radial_rerun.py</code>
+runs the radial case. A liquid-filled unit squeezed 10% keeps its volume by getting about 23% longer, so the core's effect
+depends on what resists that lengthening: about 2.2x with free ends, rising to the board's 17x only when the ends are held
+with an axial restraint of about 86 EA/R (Figure 4a). The force also tracks core pressure almost linearly, so an air bubble
+in the fill loses most of the gain (Figure 4b). This explains the gap between the twin (17x at 10%) and the open axial model
+(17x at about 54%), and it makes end restraint and fill quality the two things a physical test must measure.
+A bench protocol and data templates are in <code>protocol/DATA-COLLECTION.md</code>.</p>
+<p><img alt="Radial rerun" src="img/fig4_radial_rerun.png" /></p>
+<h2 id="quick-start">Quick start</h2>
+<p><code>make open</code> rebuilds Figures 1 to 4, <code>make sofa</code> the SOFA results, and <code>make test</code> checks every number in this README
+against its result file. <a href="https://github.com/RJ2020bro/kresling-swarm/blob/HEAD/FIGURES.md">FIGURES.md</a> maps each figure and number to its command, script and data file.</p>
+<pre><code class="language-bash">pip install -e '.[dev]'
+pytest -q
+python -c &quot;from kresling.folding import FoldingCell; import numpy as np; c = FoldingCell(); print(c.path(np.linspace(0.6, 0.3, 7), 'incompressible')[2])&quot;
+</code></pre>
+<h2 id="model-in-one-paragraph">Model in one paragraph</h2>
+<p>Each ring of the Kresling stack is a regular n-gon; the side panels are triangulated by verticals and diagonals. Every edge is an axial bar (stiffness EA/L) and every fold is a rotational hinge (stiffness k per unit length). The ends are closed by thin sealing membranes, which hold the liquid but do not brace the rings. Quantities are non-dimensional (ring radius R = 1, EA = 1), so the hinge-to-bar ratio kappa = k/EA carries the sheet thickness (kappa scales as t^2). A liquid core enters only through the enclosed volume.</p>
+<h2 id="data-and-code-availability">Data and code availability</h2>
+<p>All code, meshes and result files are in this repository under the MIT licence. Every number in this README is a
+simulation result read from <code>experiments/results/</code>; <code>FIGURES.md</code> maps each figure and number to its command and file, and
+<code>tests/test_headline.py</code> checks them. The original 2025 SOFA files were lost; <code>sofa/</code> is a documented reconstruction. No
+physical test data exists yet; <code>protocol/DATA-COLLECTION.md</code> describes the bench test that would supply it.</p>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>Every number here is a finite-element simulation. No physical unit has been tested yet; a bench test with and without the core is the next step.</li>
+<li>The model is a reconstruction. The original files were lost, and wall thickness was not recorded, so it is varied from 0.10 to 0.20 mm.</li>
+<li>The original project reported a 0.841 N blocking force. This rebuild does not reproduce it as a load the unit can carry.</li>
+<li>The absolute buckling load is not mesh-converged; ratios between cases are more reliable than absolute forces.</li>
+<li>Degradation of silk and leakage of the oil core over time are not modelled.</li>
+</ul>
+<h2 id="license">License</h2>
+<p>MIT</p>
+<h2 id="figures-and-numbers-where-each-one-comes-from">Figures and numbers: where each one comes from</h2>
+<p>Every figure has one command (<code>make &lt;target&gt;</code>), and every number in the README is read from a file under
+<code>experiments/results/</code>. <code>tests/test_headline.py</code> fails if a README table and its file disagree. All results are simulation.</p>
+<table>
+<thead>
+<tr>
+<th>Figure or table</th>
+<th>Command</th>
+<th>Data file</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fig. 1 geometry and folding paths</td>
+<td><code>make fig1</code></td>
+<td><code>experiments/results/folding_paths.csv</code></td>
+<td><code>experiments/run_experiments.py</code></td>
+</tr>
+<tr>
+<td>Fig. 2 core/empty force ratio</td>
+<td><code>make fig2</code></td>
+<td><code>experiments/results/folding_paths.csv</code>, <code>linear_stiffness.csv</code></td>
+<td><code>experiments/run_experiments.py</code></td>
+</tr>
+<tr>
+<td>Fig. 3 bulk-modulus sensitivity</td>
+<td><code>make fig3</code></td>
+<td><code>experiments/results/sensitivity_at_50pct.csv</code></td>
+<td><code>experiments/run_experiments.py</code></td>
+</tr>
+<tr>
+<td>Fig. 4 radial 10% squeeze</td>
+<td><code>make fig4</code></td>
+<td><code>experiments/results/radial_rerun.csv</code>, <code>radial_pressure.csv</code></td>
+<td><code>experiments/radial_rerun.py</code></td>
+</tr>
+<tr>
+<td>Fig. 5 SOFA rebuild (ten cases)</td>
+<td><code>make fig5</code></td>
+<td><code>experiments/results/sofa/summary.csv</code>, <code>curves.csv</code>, <code>calibration.json</code></td>
+<td><code>sofa/run_sofa.py</code>, <code>sofa/plot_sofa.py</code></td>
+</tr>
+<tr>
+<td>Table: mesh convergence</td>
+<td><code>make convergence</code></td>
+<td><code>experiments/results/sofa/convergence_free.csv</code></td>
+<td><code>sofa/convergence.py</code></td>
+</tr>
+<tr>
+<td>Table: original-size reconstruction</td>
+<td><code>make original</code></td>
+<td><code>experiments/results/sofa/original_size.csv</code></td>
+<td><code>sofa/original_size.py</code></td>
+</tr>
+<tr>
+<td>Magnetic pre-contraction</td>
+<td><code>make magneto</code></td>
+<td><code>experiments/results/sofa/magneto_w0.15_k4.csv</code></td>
+<td><code>sofa/magneto.py</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="headline-numbers">Headline numbers</h2>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Value</th>
+<th>File and column</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Core/dry stiffness, original size, ends held</td>
+<td>21.8 to 27.3</td>
+<td><code>sofa/original_size.csv</code>, <code>stiffness_ratio</code> where <code>ends = held</code></td>
+</tr>
+<tr>
+<td>Core/dry stiffness, original size, ends free</td>
+<td>1.18 to 1.26</td>
+<td>same file, <code>ends = free</code></td>
+</tr>
+<tr>
+<td>Core/dry buckling load, original size</td>
+<td>0.86 to 1.03</td>
+<td>same file, <code>instability_ratio</code></td>
+</tr>
+<tr>
+<td>Core/dry stiffness, 10 mm rebuild, ends free / held</td>
+<td>2.2 to 2.7 / 31 to 70</td>
+<td><code>sofa/summary.csv</code>, <code>stiffness_ratio</code></td>
+</tr>
+<tr>
+<td>Dry buckling load vs mesh, E = 1 MPa</td>
+<td>0.72 N to 0.41 N, not converged</td>
+<td><code>sofa/convergence_free.csv</code>, <code>F_stable_max</code></td>
+</tr>
+<tr>
+<td>Radial 10% squeeze, free ends</td>
+<td>2.2x, unit 23.5% longer</td>
+<td><code>radial_rerun.csv</code>, row <code>k_axial = 0</code></td>
+</tr>
+</tbody>
+</table>
+<p>Safe summary wording: "about 17x stiffer in simulation with the ends held; the core does not delay buckling".
+The board's 0.841 N is not reproduced by any model here, and a bench test is the deciding step (<code>protocol/DATA-COLLECTION.md</code>).</p></main></div>
+<footer class="foot">MIT licence · Ryan Jian · Built from the README in <a href="https://github.com/RJ2020bro/kresling-swarm" style="color:var(--ink)">RJ2020bro/kresling-swarm</a></footer></body></html>
