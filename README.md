@@ -114,6 +114,9 @@ A bench protocol and data templates are in `protocol/DATA-COLLECTION.md`.
 
 ## Quick start
 
+`make open` rebuilds Figures 1 to 4, `make sofa` the SOFA results, and `make test` checks every number in this README
+against its result file. [FIGURES.md](FIGURES.md) maps each figure and number to its command, script and data file.
+
 ```bash
 pip install -e '.[dev]'
 pytest -q
