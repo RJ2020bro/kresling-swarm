@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kresling swarm: a soft origami unit with a liquid core</title>
+<meta name="description" content="A dissolvable folded-silk unit for blood vessels. See what its soybean-oil core does to stiffness and buckling, from a finite-element reconstruction.">
+<meta name="theme-color" content="#1a0708">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <img class="poster" src="poster.jpg" alt="">
+  <canvas class="scene" aria-hidden="true"></canvas>
+  <main class="panel">
+    <p class="kicker" style="color:#e39a90">Kresling swarm · Try it</p>
+    <h1>Soft while it travels, stiff once it’s there</h1>
+    <p class="lede">Each unit is a twisted origami cylinder of silk fibroin with an iron-oxide layer, 4 mm wide, sealed around a soybean-oil core. A magnetic field under 50 mT folds it. Silk and oil both break down in the body.</p>
+
+    <section class="card" aria-labelledby="h-a">
+      <h2 id="h-a">Squeeze a unit</h2>
+      <div class="seg" id="core" role="group" aria-label="Core">
+        <button data-v="on" aria-pressed="true">Oil core</button><button data-v="off" aria-pressed="false">Dry</button>
+      </div>
+      <div class="seg" id="ends" role="group" aria-label="Ends">
+        <button data-v="held" aria-pressed="true">Ends held</button><button data-v="free" aria-pressed="false">Ends free</button>
+      </div>
+      <button class="btn primary" id="press" aria-pressed="false" style="touch-action:none">Press and hold to squeeze</button>
+      <div class="meter"><i id="pressBar" style="width:0"></i></div>
+      <div class="big" id="stiff" aria-live="polite">22–27×</div>
+      <p class="note" id="stiffNote"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-b">
+      <h2 id="h-b">What the core does not do</h2>
+      <p class="note">The core made the unit stiffer, but its buckling load stayed at <b style="color:var(--ink)">0.86 to 1.03×</b> the dry unit’s in every case. Squeezing it with the field first, to pressurise the oil, changed nothing.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-c">
+      <h2 id="h-c">How sure is this</h2>
+      <p class="note">These are finite-element simulations (SOFA) of a unit rebuilt from the original design notes, with wall thickness varied from 0.10 to 0.20 mm. They are not bench measurements. The original project reported a 0.841 N blocking force; this rebuild does not reproduce it as a load the unit can carry. A bench test with and without the core is next.</p>
+    </section>
+
+    <div class="foot"><span>Code private until publication.</span><a href="https://rj2020bro.github.io/ryan-jian/projects/kresling-swarm/">Project notes</a></div>
+  </main>
+</div>
+<script src="app.js" defer></script>
+</body>
+</html>
