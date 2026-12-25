@@ -24,6 +24,14 @@ def _nodes(n, rb, rt, psi, h):
     return np.vstack([bot, top, [[0, 0, 0]], [[0, 0, h]]])
 
 
+def _dihedrals(xi, xj, xk, xl):
+    """Row-wise `_dihedral` for (m, 3) arrays of points."""
+    b0, b1, b2 = xi - xj, xk - xj, xl - xk
+    n1, n2 = np.cross(b0, b1), np.cross(b1, b2)
+    m1 = np.cross(n1, b1 / np.linalg.norm(b1, axis=1, keepdims=True))
+    return np.arctan2(np.einsum("ij,ij->i", m1, n2), np.einsum("ij,ij->i", n1, n2))
+
+
 class FoldingCell:
     def __init__(self, n=6, phi=None, H=0.6, kappa=1e-3, cap_factor=1.0, cap_bar_factor=1e-3):
         self.ref = KreslingCell(n=n, phi=phi, H=H, kappa=kappa, cap_factor=cap_factor,
@@ -36,18 +44,21 @@ class FoldingCell:
         self.hinges = [(i, j, k, l, np.linalg.norm(X0[k] - X0[j]) * kappa * (cap_factor if cap else 1.0),
                         _dihedral(X0[i], X0[j], X0[k], X0[l])) for i, j, k, l, cap in self.ref._hinges]
         self.V0 = self.ref.volume()
+        # the same bars and hinges as arrays, so energy() is one vectorised pass instead of Python loops
+        self._ba = np.array([b[0] for b in self.bars]); self._bb = np.array([b[1] for b in self.bars])
+        self._bL0 = np.array([b[2] for b in self.bars]); self._bf = np.array([b[3] for b in self.bars])
+        H = np.array([h[:4] for h in self.hinges], dtype=int).reshape(-1, 4)
+        self._hi, self._hj, self._hk, self._hl = H.T
+        self._hkh = np.array([h[4] for h in self.hinges]); self._ht0 = np.array([h[5] for h in self.hinges])
 
     def energy(self, rb, rt, psi, h, thickness=1.0):
         """Elastic energy. `thickness` s scales bars by s and hinges by s^3 (an eroding sheet)."""
         X = _nodes(self.n, rb, rt, psi, h)
-        E = 0.0
-        for a, b, L0, f in self.bars:
-            E += 0.5 * thickness * f / L0 * (np.linalg.norm(X[b] - X[a]) - L0) ** 2
-        for i, j, k, l, kh, t0 in self.hinges:
-            d = _dihedral(X[i], X[j], X[k], X[l]) - t0
-            d = (d + np.pi) % (2 * np.pi) - np.pi
-            E += 0.5 * thickness**3 * kh * d * d
-        return E
+        L = np.linalg.norm(X[self._bb] - X[self._ba], axis=1)
+        E = 0.5 * thickness * np.sum(self._bf / self._bL0 * (L - self._bL0) ** 2)
+        d = _dihedrals(X[self._hi], X[self._hj], X[self._hk], X[self._hl]) - self._ht0
+        d = (d + np.pi) % (2 * np.pi) - np.pi
+        return float(E + 0.5 * thickness**3 * np.sum(self._hkh * d * d))
 
     def volume(self, rb, rt, psi, h):
         return self.ref.volume(_nodes(self.n, rb, rt, psi, h).ravel())
