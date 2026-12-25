@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use Kresling swarm, please cite it as below."
+title: "Kresling swarm: finite-element study of a liquid-core origami unit"
+authors:
+  - family-names: Jian
+    given-names: Ryan
+type: software
+version: 0.1.0
+date-released: 2026-12-24
+license: MIT
+repository-code: "https://github.com/RJ2020bro/kresling-swarm"
+keywords: [soft robotics, origami, Kresling, finite element, SOFA, biodegradable]

@@ -49,3 +49,23 @@ def test_core_blocks_folding_collapse():
     assert f0.argmax() < len(hs) - 1      # the empty cell peaks and then softens
     assert np.all(np.diff(f1[1:-1]) > 0)  # the filled cell keeps stiffening
     assert f1[-2] / f0[-2] > 10
+
+
+def test_vectorised_folding_energy_matches_loop():
+    """FoldingCell.energy is vectorised; it must equal the plain sum over bars and hinges."""
+    import numpy as np
+
+    from kresling.folding import FoldingCell, _nodes
+    from kresling.model import _dihedral
+
+    c = FoldingCell(n=6, kappa=1e-3)
+    rng = np.random.default_rng(0)
+    for _ in range(25):
+        rb, rt = rng.uniform(0.5, 1.5, 2)
+        psi, h, th = rng.uniform(-1, 1), rng.uniform(0.1, 0.8), rng.uniform(0.5, 1)
+        X = _nodes(c.n, rb, rt, psi, h)
+        E = sum(0.5 * th * f / L0 * (np.linalg.norm(X[b] - X[a]) - L0) ** 2 for a, b, L0, f in c.bars)
+        for i, j, k, l, kh, t0 in c.hinges:
+            d = (_dihedral(X[i], X[j], X[k], X[l]) - t0 + np.pi) % (2 * np.pi) - np.pi
+            E += 0.5 * th**3 * kh * d * d
+        assert abs(c.energy(rb, rt, psi, h, th) - E) <= 1e-12 * max(1.0, abs(E))
